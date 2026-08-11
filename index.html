@@ -1,0 +1,226 @@
+html<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Khảo Sát Vũ Trụ</title>
+    <style>
+        /* Toàn bộ phông nền vũ trụ huyền ảo */
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle, #020024 0%, #05051a 60%, #000000 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Hiệu ứng các ngôi sao lấp lánh tự động */
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://transparenttextures.com') repeat;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Các hành tinh trang trí xung quanh tạo độ uy tín */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 1;
+            pointer-events: none;
+            animation: float 6s ease-in-out infinite;
+        }
+        .earth { width: 80px; height: 80px; top: 10%; left: 10%; background: url('https://wikimedia.org') no-repeat center/cover; border-radius: 50%; box-shadow: 0 0 15px rgba(0, 149, 255, 0.4); }
+        .moon { width: 35px; height: 35px; bottom: 15%; right: 10%; background: url('https://wikimedia.org') no-repeat center/cover; border-radius: 50%; box-shadow: 0 0 15px rgba(255, 255, 255, 0.3); animation-delay: 2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        /* Khung chứa câu hỏi: Chuyển đổi liên tục từ Xanh Dương sang Tím */
+        .quiz-container {
+            background: rgba(10, 10, 30, 0.85);
+            border-radius: 20px;
+            padding: 35px;
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+            z-index: 10;
+            border: 4px solid #0066ff;
+            animation: borderGlow 6s linear infinite;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Hiệu ứng chuyển màu liên tục lặp đi lặp lại của Khung */
+        @keyframes borderGlow {
+            0%, 100% { border-color: #0066ff; box-shadow: 0 0 35px rgba(0, 102, 255, 0.7); }
+            50% { border-color: #9d00ff; box-shadow: 0 0 35px rgba(157, 0, 255, 0.7); }
+        }
+
+        h2 { font-size: 24px; margin-bottom: 25px; text-shadow: 0 0 10px rgba(255,255,255,0.3); line-height: 1.4; }
+        .progress { font-size: 14px; color: #00ccff; font-weight: bold; margin-bottom: 15px; letter-spacing: 1px; }
+
+        /* Các nút bấm đáp án trắc nghiệm học đường */
+        .btn-option {
+            background: linear-gradient(135deg, #0052d4, #4364f7);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            margin: 12px 0;
+            width: 100%;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            text-align: left;
+            padding-left: 30px;
+        }
+
+        /* Hiệu ứng đổi màu nút khi rê chuột hoặc bấm vào */
+        .btn-option:hover {
+            background: linear-gradient(135deg, #9d00ff, #e100ff);
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(157, 0, 255, 0.6);
+        }
+
+        /* Giao diện rung lắc mạnh đặc biệt cho câu hỏi số 10 */
+        .gay-title {
+            color: #ff007f !important;
+            animation: shake 0.3s infinite;
+            font-size: 30px !important;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.8) !important;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            20% { transform: translate(-2px, -1px) rotate(-1deg); }
+            40% { transform: translate(-1px, 2px) rotate(1deg); }
+            60% { transform: translate(1px, -2px) rotate(0deg); }
+            80% { transform: translate(-2px, 1px) rotate(1deg); }
+            100% { transform: translate(2px, -1px) rotate(-1deg); }
+        }
+
+        .hidden { display: none; }
+        
+        .success-icon {
+            font-size: 60px; margin-bottom: 15px; animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div class="planet earth"></div>
+    <div class="planet moon"></div>
+
+    <!-- KHUNG HỆ THỐNG TRẮC NGHIỆM -->
+    <div class="quiz-container">
+        
+        <!-- 1. MÀN HÌNH MỞ ĐẦU CHÀO MỪNG -->
+        <div id="welcome-screen">
+            <h2 style="color: #00ccff; font-size: 26px; letter-spacing: 1px;">HỆ THỐNG KHẢO SÁT VŨ TRỤ</h2>
+            <p style="font-size: 17px; line-height: 1.7; color: #e0e0e0; margin-bottom: 30px;">
+                Chào mừng bạn đã đến với hệ thống của chúng tôi.<br>Hãy chuẩn bị tinh thần để vượt qua các câu hỏi thử thách không gian!
+            </p>
+            <button class="btn-option" onclick="startQuiz()" style="background: linear-gradient(135deg, #00c6ff, #0072ff); padding: 18px; text-align: center; padding-left: 20px;">BẮT ĐẦU NGAY 🚀</button>
+        </div>
+
+        <!-- 2. MÀN HÌNH NỘI DUNG CÂU HỎI -->
+        <div id="quiz-screen" class="hidden">
+            <div class="progress" id="progress-text">CÂU HỎI 1 / 10</div>
+            <h2 id="question-text">Đang tải dữ liệu câu hỏi...</h2>
+            <div id="options-container"></div>
+        </div>
+
+        <!-- 3. MÀN HÌNH KẾT QUẢ CHÍNH THỨC -->
+        <div id="result-screen" class="hidden">
+            <div class="success-icon">🌌</div>
+            <h2 style="color: #00ffcc; font-size: 26px; margin-bottom: 15px;">HỆ THỐNG THÔNG BÁO</h2>
+            <div id="final-message" style="font-size: 19px; line-height: 1.8; color: #ffffff; font-weight: 500; padding: 10px 0;">
+                Chúc mừng bạn đã hoàn thành xong 10 câu hỏi của chúng tôi.<br>
+                <span style="color: #ffeb3b; font-weight: bold;">Chúc các bạn một ngày vui vẻ!</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MẢNG DỮ LIỆU CHỨA CÂU HỎI VỚI ĐÚNG 2 ĐÁP ÁN A VÀ B
+        const quizData = [
+            { q: "Câu 1: Hành tinh nào được mệnh danh là Hành Tinh Đỏ?", a: "A. Sao Hỏa", b: "B. Sao Kim" },
+            { q: "Câu 2: Trái Đất của chúng ta quay quanh hành tinh nào?", a: "A. Mặt Trăng", b: "B. Mặt Trời" },
+            { q: "Câu 3: Hệ Mặt Trời của chúng ta nằm trong thiên hà nào?", a: "A. Dải Ngân Hà (Milky Way)", b: "B. Thiên hà Andromeda" },
+            { q: "Câu 4: Bạn thấy hệ thống khảo sát vũ trụ này có uy tín không?", a: "A. Quá uy tín 10 điểm", b: "B. Bình thường" },
+            { q: "Câu 5: Phi hành gia khi lên vũ trụ có thể tự do bay lơ lửng không?", a: "A. Có, vì môi trường không trọng lực", b: "B. Không, vẫn đi bộ bình thường" },
+            { q: "Câu 6: Mặt Trăng tự phát sáng hay phản chiếu ánh sáng Mặt Trời?", a: "A. Tự phát ra ánh sáng", b: "B. Phản chiếu ánh sáng Mặt Trời" },
+            { q: "Câu 7: Trái Đất hình tròn hay hình phẳng?", a: "A. Hình cầu (Hình tròn)", b: "B. Hình phẳng dẹt" },
+            { q: "Câu 8: Con người đã từng đặt chân lên Sao Hỏa chưa?", a: "A. Rồi, rất nhiều lần", b: "B. Chưa, mới chỉ đặt chân lên Mặt Trăng" },
+            { q: "Câu 9: Bạn đã sẵn sàng bước vào câu hỏi quét dữ liệu cuối cùng chưa?", a: "A. Sẵn sàng", b: "B. Rất sẵn sàng" },
+            { q: "Câu 10: Bạn bị gay không?", a: "A. Có", b: "B. Không" } // Câu số 10 chốt hạ với 2 đáp án Có / Không
+        ];
+
+        let currentQuestion = 0;
+
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentData = quizData[currentQuestion];
+            const qTextElement = document.getElementById('question-text');
+            
+            document.getElementById('progress-text').innerText = `CÂU HỎI ${currentQuestion + 1} / 10`;
+            qTextElement.innerText = currentData.q;
+
+            // Hiệu ứng giật lắc độc lạ cho câu hỏi số 10
+            if(currentQuestion === 9) {
+                qTextElement.classList.add('gay-title');
+            } else {
+                qTextElement.classList.remove('gay-title');
+            }
+
+            // Tạo đúng 2 nút đáp án A và B
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Nút đáp án A
+            const btnA = document.createElement('button');
+            btnA.classList.add('btn-option');
+            btnA.innerText = currentData.a;
+            btnA.onclick = () => nextQuestion();
+            
+            // Nút đáp án B
+            const btnB = document.createElement('button');
+            btnB.classList.add('btn-option');
+            btnB.innerText = currentData.b;
+            btnB.onclick = () => nextQuestion();
+
+            optionsContainer.appendChild(btnA);
+            optionsContainer.appendChild(btnB);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+
+    
